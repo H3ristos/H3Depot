@@ -1,0 +1,202 @@
+.header {
+    display: grid;
+    grid-template-columns: 1fr minmax(220px, var(--search-width)) 1fr;
+    align-items: center;
+    gap: 16px;
+    height: calc(var(--header-height) + env(safe-area-inset-top, 0px));
+    padding: env(safe-area-inset-top, 0px) max(20px, env(safe-area-inset-right, 0px)) 0 max(20px, env(safe-area-inset-left, 0px));
+    background: var(--color-header);
+    border-bottom: var(--border-width) solid var(--color-border);
+    flex-shrink: 0;
+}
+
+/* Bouton burger : visible uniquement avec le menu en tiroir (voir le bloc @media en bas) */
+.header-burger {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: var(--radius-round);
+    background: transparent;
+    color: var(--color-icon);
+    font-size: 18px;
+    cursor: pointer;
+    transition: background var(--motion), color var(--motion);
+}
+
+.header-burger:hover,
+.header-burger:focus-visible {
+    background: var(--color-surface-hover);
+    color: var(--color-icon-active);
+    outline: 0;
+}
+
+/* Logo et titre */
+.header-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.header-logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    color: var(--color-icon-active);
+}
+
+/* Logo image : hauteur de l'icône (28 px), largeur selon les proportions de l'image, jamais déformée */
+.header-logo-image {
+    display: block;
+    height: 28px;
+    width: auto;
+    max-width: 64px;
+    object-fit: contain;
+}
+
+.header-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+/* Recherche (visuelle uniquement) */
+.header-search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 40px;
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    transition: box-shadow var(--motion);
+}
+
+.header-search:focus-within {
+    box-shadow: 0 0 0 1px var(--color-icon);
+}
+
+.header-search-icon {
+    position: absolute;
+    left: 16px;
+    font-size: 14px;
+    color: var(--color-icon);
+    pointer-events: none;
+}
+
+.header-search-input {
+    width: 100%;
+    height: 100%;
+    padding: 0 16px 0 42px;
+    border: 0;
+    outline: 0;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    font: inherit;
+    color: var(--color-text);
+}
+
+.header-search-input::placeholder {
+    color: var(--color-icon);
+    opacity: 0.8;
+}
+
+.header-search-input::-webkit-search-cancel-button {
+    display: none;
+}
+
+/* Paramètres */
+.header-actions {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.header-settings {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: var(--radius-round);
+    background: transparent;
+    color: var(--color-icon);
+    font-size: 17px;
+    cursor: pointer;
+    transition: background var(--motion), color var(--motion);
+}
+
+.header-settings:hover {
+    background: var(--color-surface-hover);
+    color: var(--color-icon-active);
+}
+
+/* Tablette et téléphone : burger + menu en tiroir, en-tête sur une seule ligne souple */
+@media (max-width: 1024px) {
+    .js .header {
+        display: flex;
+        gap: 12px;
+        padding-right: max(12px, env(safe-area-inset-right, 0px));
+        padding-left: max(12px, env(safe-area-inset-left, 0px));
+    }
+
+    .js .header-burger {
+        display: inline-flex;
+    }
+
+    .js .header-brand {
+        flex: 0 1 auto;
+    }
+
+    /* Avec le burger, le logo et le titre sont dans le menu en tiroir (.sidebar-head) : on ne les répète pas
+       dans l'en-tête. Sélecteurs limités à .header : le menu en tiroir réutilise les mêmes classes. */
+    .js .header .header-logo,
+    .js .header .header-title {
+        display: none;
+    }
+
+    .js .header-search {
+        flex: 1 1 auto;
+        max-width: var(--search-width);
+        min-width: 0;
+        margin: 0 auto;
+    }
+
+    .js .header-actions {
+        flex-shrink: 0;
+    }
+}
+
+/* Téléphone */
+@media (max-width: 700px) {
+    .header {
+        grid-template-columns: auto 1fr auto;
+        padding-right: max(12px, env(safe-area-inset-right, 0px));
+        padding-left: max(12px, env(safe-area-inset-left, 0px));
+    }
+
+    /* Sans JavaScript (pas de burger) : titre masqué sur téléphone. Le titre du menu en tiroir (.sidebar-head) reste visible */
+    .header .header-title {
+        display: none;
+    }
+
+    .js .header {
+        gap: 8px;
+    }
+}
+
+/* Écrans tactiles : zones de toucher de 44 px minimum */
+@media (pointer: coarse) {
+    .header-burger,
+    .header-settings {
+        width: 44px;
+        height: 44px;
+    }
+}

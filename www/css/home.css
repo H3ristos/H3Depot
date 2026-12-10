@@ -1,0 +1,320 @@
+/* Page Accueil : sections et mosaïque d'accès rapide */
+.home-section-title {
+    margin: 0 0 16px;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+.home-empty {
+    margin: 0;
+    color: var(--color-text-secondary);
+}
+
+/* Mosaïque : autant de colonnes que la largeur le permet */
+.folder-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(var(--tile-min-width), 100%), 1fr));
+    gap: calc(16px * var(--density));
+}
+
+.folder-tile {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    min-width: 0;
+    padding: calc(24px * var(--density));
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-card);
+    background: var(--card-fill);
+    box-shadow: var(--shadow-card);
+    color: var(--color-text);
+    transition: background var(--motion), border-color var(--motion);
+}
+
+.folder-tile:hover,
+.folder-tile:focus-visible {
+    background: var(--color-surface-hover);
+    border-color: var(--color-accent);
+    outline: 0;
+}
+
+.folder-tile-icon {
+    flex-shrink: 0;
+    font-size: var(--tile-icon-size);
+    line-height: 1;
+    color: var(--color-icon-active);
+}
+
+.folder-tile-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.folder-tile-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.folder-tile-size {
+    font-size: 14px;
+    color: var(--color-text-secondary);
+}
+
+/* Dossier introuvable ou illisible */
+.folder-tile.is-unavailable .folder-tile-icon {
+    color: var(--color-icon);
+}
+
+.folder-tile.is-unavailable .folder-tile-size {
+    color: var(--color-danger);
+}
+
+/* Sections successives de l'Accueil */
+.home-section + .home-section {
+    margin-top: calc(32px * var(--density));
+}
+
+/* Icône de fichier : petite icône image, ou icône générique */
+.file-icon {
+    display: inline-block;
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+    vertical-align: middle;
+}
+
+.file-icon-fallback {
+    font-size: 20px;
+    line-height: 24px;
+    text-align: center;
+    color: var(--color-icon);
+}
+
+/* Tableau compact des derniers téléchargements */
+.downloads-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.downloads-table th {
+    padding: 6px 12px;
+    border-bottom: var(--border-width) solid var(--color-border);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: calc(var(--label-spacing) * 2 / 3);
+    text-align: left;
+    text-transform: var(--label-transform);
+    color: var(--color-text-secondary);
+}
+
+.downloads-table td {
+    height: calc(40px * var(--density));
+    padding: 4px 12px;
+    border-bottom: var(--border-width) solid var(--color-border);
+    color: var(--color-text);
+}
+
+.downloads-table tbody tr {
+    transition: background var(--motion);
+}
+
+.downloads-table tbody tr:hover {
+    background: var(--color-surface-hover);
+}
+
+.downloads-col-icon {
+    width: 56px;
+}
+
+.downloads-col-date {
+    width: 160px;
+    white-space: nowrap;
+    color: var(--color-text-secondary);
+}
+
+.downloads-col-size {
+    width: 110px;
+    white-space: nowrap;
+    text-align: right;
+}
+
+.downloads-table th.downloads-col-date {
+    color: var(--color-text-secondary);
+}
+
+.downloads-name {
+    max-width: 0; /* permet la troncature avec « … » dans une cellule de tableau */
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Onglets : blocs placés sur une grille de 12 colonnes (largeur choisie dans config/tabs.php) */
+.tab-blocks {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: calc(32px * var(--density)) calc(24px * var(--density));
+    align-items: start;
+}
+
+.tab-block {
+    grid-column: span var(--span, 12);
+    min-width: 0;
+}
+
+@media (max-width: 900px) {
+    .tab-block {
+        grid-column: span 12;
+    }
+}
+
+/* Cartes des blocs « storage » et « download_stats » */
+.block-card {
+    padding: calc(20px * var(--density)) calc(24px * var(--density));
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-card);
+    background: var(--card-fill);
+    box-shadow: var(--shadow-card);
+    color: var(--color-text);
+}
+
+.block-storage-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.block-storage-bar {
+    display: block;
+    width: 100%;
+    height: 10px;
+    appearance: none;
+    border: 0;
+    border-radius: min(5px, var(--radius-pill));
+    background: var(--color-progress-track);
+    overflow: hidden;
+}
+
+.block-storage-bar::-webkit-progress-bar {
+    background: var(--color-progress-track);
+}
+
+.block-storage-bar::-webkit-progress-value {
+    background: var(--color-progress-fill);
+}
+
+.block-storage-bar::-moz-progress-bar {
+    background: var(--color-progress-fill);
+}
+
+.block-storage-bar.is-danger::-webkit-progress-value {
+    background: var(--color-danger);
+}
+
+.block-storage-bar.is-danger::-moz-progress-bar {
+    background: var(--color-danger);
+}
+
+.block-storage-note,
+.block-storage-notice {
+    margin: 10px 0 0;
+    font-size: 14px;
+    color: var(--color-text-secondary);
+}
+
+.block-storage-notice {
+    color: var(--color-danger);
+}
+
+.block-stats {
+    margin: 0;
+}
+
+.block-stats-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 8px 0;
+    border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.block-stats-row:last-child {
+    border-bottom: 0;
+}
+
+.block-stats dt {
+    color: var(--color-text-secondary);
+}
+
+.block-stats dd {
+    margin: 0;
+    font-weight: 600;
+}
+
+/* Bloc « text » : retours à la ligne du texte conservés */
+.block-text {
+    margin: 0;
+    white-space: pre-line;
+    color: var(--color-text);
+    line-height: 1.5;
+}
+
+/* Téléphone */
+@media (max-width: 600px) {
+    .home-section-title {
+        margin-bottom: 12px;
+        font-size: 18px;
+    }
+
+    .folder-grid {
+        gap: 12px;
+    }
+
+    .folder-tile {
+        gap: 14px;
+        padding: 16px;
+    }
+
+    .folder-tile-icon {
+        font-size: 40px;
+    }
+
+    .folder-tile-name {
+        font-size: 16px;
+    }
+
+    .home-section + .home-section {
+        margin-top: 24px;
+    }
+
+    .tab-blocks {
+        gap: 24px 16px;
+    }
+
+    .block-card {
+        padding: 16px;
+    }
+
+    /* Tableau des téléchargements : la date disparaît, Nom et Taille restent */
+    .downloads-col-date {
+        display: none;
+    }
+
+    .downloads-col-icon {
+        width: 44px;
+    }
+
+    .downloads-table th,
+    .downloads-table td {
+        padding-right: 8px;
+        padding-left: 8px;
+    }
+}

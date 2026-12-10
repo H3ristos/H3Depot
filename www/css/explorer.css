@@ -1,0 +1,355 @@
+/* Contenu du disque : une seule structure HTML, présentée selon le mode d'affichage (.is-view-*) */
+.explorer {
+    --icon-size: 24px;
+}
+
+.explorer-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.explorer-head {
+    display: none; /* visible uniquement en mode Détails */
+}
+
+.explorer-message {
+    margin: 0;
+    color: var(--color-text-secondary);
+}
+
+.explorer-message.is-error {
+    color: var(--color-danger);
+}
+
+.explorer > .explorer-message {
+    margin-top: 16px;
+}
+
+/* Élément (dossier ou fichier) */
+.file-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding: calc(6px * var(--density)) 10px;
+    border-radius: var(--radius);
+    color: var(--color-text);
+    transition: background var(--motion);
+}
+
+.file-item:hover {
+    background: var(--color-surface-hover);
+}
+
+.file-item-icon {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--icon-size);
+    height: var(--icon-size);
+}
+
+.file-item-icon .file-icon {
+    width: 100%;
+    height: 100%;
+    font-size: calc(var(--icon-size) * 0.85);
+    line-height: var(--icon-size);
+}
+
+.file-item.is-folder .file-icon-fallback {
+    color: var(--color-icon-active);
+}
+
+.file-item-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Colonnes d'information : masquées par défaut, affichées selon le mode */
+.file-item-date,
+.file-item-type,
+.file-item-size {
+    display: none;
+    font-size: 13px;
+    white-space: nowrap;
+    color: var(--color-text-secondary);
+}
+
+/* Très grandes, grandes et moyennes icônes : grille, icône au-dessus du nom */
+.is-view-extra_large { --icon-size: 128px; --cell-width: 200px; }
+.is-view-large       { --icon-size: 96px;  --cell-width: 150px; }
+.is-view-medium      { --icon-size: 64px;  --cell-width: 110px; }
+
+.is-view-extra_large .explorer-list,
+.is-view-large .explorer-list,
+.is-view-medium .explorer-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(var(--cell-width), 1fr));
+    gap: 8px;
+}
+
+.is-view-extra_large .file-item,
+.is-view-large .file-item,
+.is-view-medium .file-item {
+    flex-direction: column;
+    padding: calc(12px * var(--density)) 8px;
+    text-align: center;
+}
+
+.is-view-extra_large .file-item-name,
+.is-view-large .file-item-name,
+.is-view-medium .file-item-name {
+    display: -webkit-box;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+/* Petites icônes : grille, icône à gauche du nom */
+.is-view-small .explorer-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 2px 8px;
+}
+
+/* Liste : éléments répartis en colonnes, de haut en bas */
+.is-view-list {
+    --icon-size: 20px;
+}
+
+.is-view-list .explorer-list {
+    column-width: 240px;
+    column-gap: 8px;
+}
+
+.is-view-list .file-item {
+    break-inside: avoid;
+}
+
+/* Détails : tableau avec en-tête de colonnes */
+.is-view-details .explorer-head,
+.is-view-details .file-item {
+    display: grid;
+    grid-template-columns: var(--icon-size) minmax(0, 1fr) 170px 150px 100px;
+    align-items: center;
+    gap: 12px;
+}
+
+.is-view-details .explorer-head {
+    padding: 6px 10px;
+    border-bottom: var(--border-width) solid var(--color-border);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: calc(var(--label-spacing) * 2 / 3);
+    text-transform: var(--label-transform);
+    color: var(--color-text-secondary);
+}
+
+.is-view-details .explorer-head .file-item-name {
+    color: inherit;
+}
+
+.is-view-details .file-item-date,
+.is-view-details .file-item-type,
+.is-view-details .file-item-size {
+    display: block;
+}
+
+.is-view-details .explorer-head .file-item-date,
+.is-view-details .explorer-head .file-item-type,
+.is-view-details .explorer-head .file-item-size {
+    font-size: inherit;
+    color: inherit;
+}
+
+.is-view-details .file-item-size {
+    text-align: right;
+}
+
+/* Mosaïques : cartes avec le nom, le type et la taille */
+.is-view-tiles {
+    --icon-size: 48px;
+}
+
+.is-view-tiles .explorer-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(var(--tile-min-width), 100%), 1fr));
+    gap: calc(12px * var(--density));
+}
+
+.is-view-tiles .file-item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+        "icon name"
+        "icon type"
+        "icon size";
+    align-content: center;
+    column-gap: 12px;
+    padding: calc(12px * var(--density));
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-card);
+    background: var(--card-fill);
+    box-shadow: var(--shadow-card);
+}
+
+.is-view-tiles .file-item:hover {
+    background: var(--color-surface-hover);
+    border-color: var(--color-accent);
+}
+
+.is-view-tiles .file-item-icon { grid-area: icon; }
+.is-view-tiles .file-item-name { grid-area: name; font-weight: 600; }
+.is-view-tiles .file-item-type { grid-area: type; display: block; }
+.is-view-tiles .file-item-size { grid-area: size; display: block; }
+
+/* Contenu : lignes avec le nom, puis la date, le type et la taille */
+.is-view-content {
+    --icon-size: 40px;
+}
+
+.is-view-content .file-item {
+    display: grid;
+    grid-template-columns: auto auto auto minmax(0, 1fr);
+    grid-template-areas:
+        "icon name name name"
+        "icon date type size";
+    align-items: center;
+    column-gap: 16px;
+    padding: calc(8px * var(--density)) 10px;
+    border-bottom: var(--border-width) solid var(--color-border);
+    border-radius: 0;
+}
+
+.is-view-content .file-item-icon { grid-area: icon; }
+.is-view-content .file-item-name { grid-area: name; font-weight: 600; }
+.is-view-content .file-item-date { grid-area: date; display: block; }
+.is-view-content .file-item-type { grid-area: type; display: block; }
+.is-view-content .file-item-size { grid-area: size; display: block; }
+
+/* Écrans étroits : la colonne Type disparaît du mode Détails */
+@media (max-width: 800px) {
+    .is-view-details .explorer-head,
+    .is-view-details .file-item {
+        grid-template-columns: var(--icon-size) minmax(0, 1fr) 140px 90px;
+    }
+
+    .is-view-details .file-item-type {
+        display: none;
+    }
+}
+
+/* Éléments cliquables : focus clavier et élément visé par le menu contextuel */
+.file-item:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+}
+
+.file-item.is-context {
+    background: var(--color-surface-active);
+}
+
+/* Miniatures d'images : l'image entière est affichée dans l'emplacement de l'icône, sans déformation */
+.file-item-icon .file-thumb {
+    object-fit: contain;
+    object-position: center;
+}
+
+/* Image plus petite que son emplacement : agrandie sans lissage (pas de flou). Les valeurs sont
+   listées de la moins à la plus récente : le navigateur retient la dernière qu'il comprend. */
+.file-item-icon .file-thumb.is-pixelated {
+    image-rendering: -moz-crisp-edges;
+    image-rendering: crisp-edges;
+    image-rendering: pixelated;
+}
+
+/* Tablette : un peu moins d'espace perdu en mode Détails */
+@media (max-width: 1024px) {
+    .is-view-details .explorer-head,
+    .is-view-details .file-item {
+        grid-template-columns: var(--icon-size) minmax(0, 1fr) 150px 120px 90px;
+        gap: 10px;
+    }
+}
+
+/* Téléphone : colonnes réduites, icônes plus petites pour garder plusieurs éléments par ligne */
+@media (max-width: 600px) {
+    .is-view-extra_large { --icon-size: 96px; --cell-width: 150px; }
+    .is-view-large       { --icon-size: 80px; --cell-width: 120px; }
+    .is-view-medium      { --icon-size: 56px; --cell-width: 96px; }
+
+    .is-view-small .explorer-list {
+        grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr));
+    }
+
+    .is-view-list .explorer-list {
+        column-width: 180px;
+    }
+
+    /* Détails : Nom + Taille (la date et le type sont visibles dans les modes Contenu et Mosaïques) */
+    .is-view-details .explorer-head,
+    .is-view-details .file-item {
+        grid-template-columns: var(--icon-size) minmax(0, 1fr) auto;
+        gap: 10px;
+    }
+
+    .is-view-details .file-item-date,
+    .is-view-details .file-item-type {
+        display: none;
+    }
+
+    /* Contenu : la colonne Type disparaît */
+    .is-view-content .file-item {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        grid-template-areas:
+            "icon name name"
+            "icon date size";
+        column-gap: 12px;
+    }
+
+    .is-view-content .file-item-type {
+        display: none;
+    }
+
+    .is-view-content .file-item-size {
+        text-align: right;
+    }
+}
+
+/* Écrans tactiles : lignes plus hautes (pas de survol, cible de 44 px) */
+@media (pointer: coarse) {
+    .is-view-list .file-item,
+    .is-view-small .file-item,
+    .is-view-details .file-item {
+        min-height: 44px;
+    }
+}
+
+/* Résultats de recherche : dossier d'origine sous le nom (modes qui ont la place pour une seconde ligne) */
+.file-item-location {
+    display: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--color-text-secondary);
+}
+
+.has-location.is-view-details .file-item-location,
+.has-location.is-view-list .file-item-location,
+.has-location.is-view-tiles .file-item-location,
+.has-location.is-view-content .file-item-location {
+    display: block;
+}
+
+/* Résultat en cours de mise à jour pendant la frappe */
+#search-results.is-loading {
+    opacity: 0.6;
+    transition: opacity var(--motion);
+}

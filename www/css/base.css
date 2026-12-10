@@ -1,0 +1,84 @@
+/*
+ * Les couleurs sont fournies par le thème actif (voir config/themes.php) :
+ * variables --color-* générées dans le <head> de chaque page.
+ * Ne jamais écrire de couleur littérale dans les feuilles de style.
+ */
+/*
+ * La structure (formes, espacements, typographie) est fournie par la structure active (voir config/structures.php) :
+ * le <head> de chaque page redéfinit ces variables. Les valeurs ci-dessous sont celles de la structure « classique »
+ * et servent de repli si aucune structure n'est chargée.
+ */
+:root {
+    --header-height: 64px;
+    --sidebar-width: 270px;
+    --search-width: 520px;
+    --content-padding: 24px;
+    --content-max-width: 100%;
+    --tile-min-width: 260px;
+    --tile-icon-size: 56px;
+    --density: 1;
+    --radius: 10px;
+    --radius-card: 14px;
+    --radius-popup: 12px;
+    --radius-pill: 999px;
+    --radius-round: 50%;
+    --border-width: 1px;
+    --active-bar-width: 3px;
+    --font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    --font-size: 15px;
+    --label-transform: uppercase;
+    --label-spacing: 0.06em;
+    --motion: 0.15s;
+    --card-fill: var(--color-sidebar);
+    --shadow-card: none;
+    --shadow-popup: 0 6px 16px var(--color-border);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    height: 100%;
+    margin: 0;
+}
+
+/* Mobiles : la hauteur suit la barre d'adresse du navigateur (qui se masque au défilement) */
+@supports (height: 100dvh) {
+    html, body {
+        height: 100dvh;
+    }
+}
+
+img {
+    max-width: 100%;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    font-family: var(--font-family);
+    font-size: var(--font-size);
+    color: var(--color-text);
+    background: var(--color-background);
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.layout {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+}
+
+/* Mouvement réduit : pas d'animation du menu ni des survols */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        transition-delay: 0s !important;
+        scroll-behavior: auto !important;
+    }
+}

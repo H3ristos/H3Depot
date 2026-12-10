@@ -1,0 +1,22 @@
+.content {
+    flex: 1;
+    min-width: 0;
+    overflow-y: auto;
+    padding: var(--content-padding);
+    padding-bottom: calc(var(--content-padding) + env(safe-area-inset-bottom, 0px));
+    background: var(--color-background);
+    overscroll-behavior: contain;
+}
+
+/* Téléphone : marges réduites (la barre d'outils et les autres éléments suivent cette variable) */
+@media (max-width: 700px) {
+    .content {
+        --content-padding: 16px;
+    }
+}
+
+@media (max-width: 420px) {
+    .content {
+        --content-padding: 12px;
+    }
+}

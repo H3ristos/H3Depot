@@ -1,0 +1,309 @@
+/*
+ * Variantes de structure : formes qui ne se règlent pas avec une simple valeur (voir config/structures.php).
+ * Elles sont pilotées par des attributs de <html> (data-nav, data-header, data-tiles, data-rows), écrits par le serveur.
+ * Les valeurs par défaut (classique) n'ont aucune règle ici : la mise en forme de base est dans les autres feuilles.
+ */
+
+/* ---------- En-tête : « flat » = sans bordure, sur le fond de la page ---------- */
+html[data-header="flat"] .header {
+    background: var(--color-background);
+    border-bottom: 0;
+}
+
+/* ---------- Tuiles de l'Accueil : « stack » = icône au-dessus du nom ---------- */
+html[data-tiles="stack"] .folder-tile {
+    flex-direction: column;
+    justify-content: center;
+    gap: calc(12px * var(--density));
+    text-align: center;
+}
+
+html[data-tiles="stack"] .folder-tile-text {
+    align-items: center;
+    max-width: 100%;
+}
+
+/* ---------- Lignes de l'explorateur : « striped » (zébré) et « bordered » (filets) ---------- */
+html[data-rows="striped"] .is-view-details .explorer-list > .file-item:nth-child(even):not(:hover):not(.is-context),
+html[data-rows="striped"] .is-view-small .explorer-list > .file-item:nth-child(even):not(:hover):not(.is-context),
+html[data-rows="striped"] .is-view-content .explorer-list > .file-item:nth-child(even):not(:hover):not(.is-context) {
+    background: var(--color-surface-hover);
+}
+
+html[data-rows="bordered"] .is-view-details .explorer-list > .file-item,
+html[data-rows="bordered"] .is-view-list .explorer-list > .file-item,
+html[data-rows="bordered"] .is-view-small .explorer-list > .file-item {
+    border-bottom: var(--border-width) solid var(--color-border);
+    border-radius: 0;
+}
+
+/* ---------- Largeur du contenu : colonne centrée si --content-max-width est plus étroit que la page ---------- */
+.content > :not(.tools) {
+    max-width: var(--content-max-width);
+    margin-right: auto;
+    margin-left: auto;
+}
+
+/* La barre d'outils reste pleine largeur (elle est collée aux bords) : son contenu suit la colonne centrée */
+.tools {
+    padding-right: calc(var(--content-padding, 24px) + max(0px, (100% - var(--content-max-width)) / 2));
+    padding-left: calc(var(--content-padding, 24px) + max(0px, (100% - var(--content-max-width)) / 2));
+}
+
+/*
+ * Navigation (data-nav) : ordinateur uniquement. Sur tablette et téléphone, le menu reste le tiroir
+ * (voir sidebar.css), quelle que soit la structure.
+ */
+@media (min-width: 1025px) {
+
+    /* Éléments communs aux navigations compactes (rail, haut, dock) : libellé masqué à l'écran mais lu par les lecteurs d'écran */
+    html[data-nav="rail"] .sidebar-item-label,
+    html[data-nav="dock"] .sidebar-item-label {
+        position: absolute;
+        flex: none;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    html[data-nav="rail"] .sidebar-section-title,
+    html[data-nav="top"] .sidebar-section-title,
+    html[data-nav="dock"] .sidebar-section-title {
+        display: none;
+    }
+
+    html[data-nav="rail"] .sidebar-storage-title,
+    html[data-nav="rail"] .sidebar-storage-details,
+    html[data-nav="rail"] .sidebar-storage-notice,
+    html[data-nav="top"] .sidebar-storage-title,
+    html[data-nav="top"] .sidebar-storage-details,
+    html[data-nav="top"] .sidebar-storage-notice,
+    html[data-nav="dock"] .sidebar-storage-title,
+    html[data-nav="dock"] .sidebar-storage-bar,
+    html[data-nav="dock"] .sidebar-storage-details,
+    html[data-nav="dock"] .sidebar-storage-notice {
+        display: none;
+    }
+
+    html[data-nav="rail"] .sidebar-item-warning,
+    html[data-nav="dock"] .sidebar-item-warning {
+        position: absolute;
+        top: 6px;
+        right: 8px;
+        font-size: 10px;
+    }
+
+    /* ----- Rail : colonne étroite, icônes seules ----- */
+    html[data-nav="rail"] .sidebar-content {
+        padding: calc(14px * var(--density)) 10px;
+    }
+
+    html[data-nav="rail"] .sidebar-section {
+        margin-bottom: 0;
+    }
+
+    html[data-nav="rail"] .sidebar-section + .sidebar-section {
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: var(--border-width) solid var(--color-border);
+    }
+
+    html[data-nav="rail"] .sidebar-item {
+        justify-content: center;
+        padding: calc(12px * var(--density)) 0;
+    }
+
+    html[data-nav="rail"] .sidebar-item-icon {
+        width: auto;
+        font-size: 18px;
+    }
+
+    html[data-nav="rail"] .sidebar-storage {
+        padding: 12px 10px;
+    }
+
+    html[data-nav="rail"] .sidebar-storage-header {
+        justify-content: center;
+        margin-bottom: 6px;
+    }
+
+    html[data-nav="rail"] .sidebar-storage-percent {
+        font-size: 11px;
+    }
+
+    /* ----- Haut : barre de navigation horizontale sous l'en-tête ----- */
+    html[data-nav="top"] .layout {
+        flex-direction: column;
+    }
+
+    html[data-nav="top"] .sidebar {
+        flex-direction: row;
+        align-items: center;
+        width: 100%;
+        border-right: 0;
+        border-left: 0;
+        border-bottom: var(--border-width) solid var(--color-border);
+    }
+
+    html[data-nav="top"] .sidebar-content {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: calc(6px * var(--density)) var(--content-padding);
+        overflow-x: auto;
+        overflow-y: hidden;
+    }
+
+    html[data-nav="top"] .sidebar-section {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        margin: 0;
+    }
+
+    html[data-nav="top"] .sidebar-section + .sidebar-section {
+        margin-left: 10px;
+        padding-left: 14px;
+        border-left: var(--border-width) solid var(--color-border);
+    }
+
+    html[data-nav="top"] .sidebar-item {
+        padding: calc(8px * var(--density)) 14px;
+        white-space: nowrap;
+    }
+
+    /* Élément actif : trait sous le libellé */
+    html[data-nav="top"] .sidebar-item.is-active::before {
+        top: auto;
+        right: 12px;
+        bottom: 0;
+        left: 12px;
+        width: auto;
+        height: var(--active-bar-width);
+        border-radius: 3px 3px 0 0;
+    }
+
+    html[data-nav="top"] .sidebar-storage {
+        display: flex;
+        flex-shrink: 0;
+        align-items: center;
+        gap: 10px;
+        padding: 0 var(--content-padding) 0 12px;
+        border-top: 0;
+    }
+
+    html[data-nav="top"] .sidebar-storage-header {
+        margin: 0;
+    }
+
+    html[data-nav="top"] .sidebar-storage-bar {
+        width: 96px;
+    }
+
+    /* ----- Dock : barre d'icônes flottante en bas de la page ----- */
+    html[data-nav="dock"] .sidebar {
+        position: fixed;
+        bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+        left: 50%;
+        z-index: 50;
+        flex-direction: row;
+        align-items: center;
+        width: auto;
+        max-width: calc(100vw - 32px);
+        border: var(--border-width) solid var(--color-border);
+        border-radius: var(--radius-card);
+        box-shadow: var(--shadow-popup);
+        transform: translateX(-50%);
+    }
+
+    html[data-nav="dock"] .sidebar-content {
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: 4px;
+        padding: 8px;
+        overflow: visible;
+    }
+
+    html[data-nav="dock"] .sidebar-section {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        margin: 0;
+    }
+
+    html[data-nav="dock"] .sidebar-section + .sidebar-section {
+        margin-left: 6px;
+        padding-left: 10px;
+        border-left: var(--border-width) solid var(--color-border);
+    }
+
+    html[data-nav="dock"] .sidebar-item {
+        justify-content: center;
+        padding: calc(10px * var(--density)) 14px;
+    }
+
+    html[data-nav="dock"] .sidebar-item-icon {
+        width: auto;
+        font-size: 18px;
+    }
+
+    /* Élément actif : petit trait sous l'icône */
+    html[data-nav="dock"] .sidebar-item.is-active::before {
+        top: auto;
+        right: auto;
+        bottom: 2px;
+        left: 50%;
+        width: 16px;
+        height: var(--active-bar-width);
+        border-radius: 3px;
+        transform: translateX(-50%);
+    }
+
+    html[data-nav="dock"] .sidebar-storage {
+        display: flex;
+        align-items: center;
+        padding: 0 14px 0 8px;
+        border-top: 0;
+        border-left: var(--border-width) solid var(--color-border);
+    }
+
+    html[data-nav="dock"] .sidebar-storage-header {
+        margin: 0;
+    }
+
+    /* Le dock flotte au-dessus du contenu : de la place en bas pour ne rien masquer */
+    html[data-nav="dock"] .content {
+        padding-bottom: calc(var(--content-padding) + 92px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* ----- Panneaux : menu et contenu sont deux cartes séparées posées sur le fond ----- */
+    html[data-nav="floating"] body {
+        background: var(--color-header);
+    }
+
+    html[data-nav="floating"] .header {
+        background: var(--color-header);
+        border-bottom: 0;
+    }
+
+    html[data-nav="floating"] .layout {
+        gap: 14px;
+        padding: 0 14px 14px;
+    }
+
+    html[data-nav="floating"] .sidebar,
+    html[data-nav="floating"] .content {
+        border: var(--border-width) solid var(--color-border);
+        border-radius: var(--radius-card);
+        box-shadow: var(--shadow-card);
+    }
+
+    html[data-nav="floating"] .sidebar {
+        overflow: hidden;
+    }
+}

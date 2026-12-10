@@ -1,0 +1,325 @@
+/* Popup des paramètres (élément <dialog>) */
+.settings {
+    width: min(480px, calc(100vw - 32px));
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-text);
+    overflow: visible;
+}
+
+/* Fond assombri : voile neutre, indépendant du thème */
+.settings::backdrop {
+    background: rgb(0 0 0 / 0.55);
+}
+
+.settings-panel {
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+    padding: 20px 22px 22px;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-card);
+    background: var(--color-background);
+    box-shadow: 0 12px 40px rgb(0 0 0 / 0.35);
+}
+
+.settings-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+}
+
+.settings-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.settings-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: var(--radius-round);
+    background: transparent;
+    color: var(--color-icon);
+    font-size: 16px;
+    cursor: pointer;
+    transition: background var(--motion), color var(--motion);
+}
+
+.settings-close:hover {
+    background: var(--color-surface-hover);
+    color: var(--color-text);
+}
+
+.settings-section + .settings-section {
+    margin-top: 20px;
+}
+
+.settings-section-title {
+    margin: 0 0 10px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: var(--label-spacing);
+    text-transform: var(--label-transform);
+    color: var(--color-text-secondary);
+}
+
+/* Liste des thèmes */
+.theme-list {
+    display: grid;
+    gap: 8px;
+}
+
+.theme-list.is-busy {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+.theme-option {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 10px 14px 10px 10px;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background var(--motion), border-color var(--motion);
+}
+
+.theme-option:hover {
+    background: var(--color-surface-hover);
+}
+
+.theme-option.is-selected {
+    border-color: var(--color-accent);
+    background: var(--color-surface-active);
+}
+
+.theme-name {
+    flex: 1;
+    font-weight: 500;
+}
+
+.theme-check {
+    display: none;
+    font-size: 18px;
+    color: var(--color-accent);
+}
+
+.theme-option.is-selected .theme-check {
+    display: inline-block;
+}
+
+/* Aperçu : mini fenêtre colorée avec les couleurs du thème (variables définies en ligne) */
+.theme-preview {
+    display: flex;
+    flex-shrink: 0;
+    width: 64px;
+    height: 42px;
+    overflow: hidden;
+    border: 1px solid var(--preview-border);
+    border-radius: 6px;
+    background: var(--preview-background);
+}
+
+.theme-preview-sidebar {
+    width: 18px;
+    background: var(--preview-sidebar);
+    border-right: 1px solid var(--preview-border);
+}
+
+.theme-preview-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px 6px;
+}
+
+.theme-preview-accent {
+    width: 14px;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--preview-accent);
+}
+
+.theme-preview-line {
+    height: 3px;
+    border-radius: 2px;
+    background: var(--preview-text);
+}
+
+.theme-preview-line.is-short {
+    width: 60%;
+}
+
+.theme-description {
+    display: block;
+    margin-top: 2px;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--color-text-secondary);
+}
+
+/* Aperçu d'une structure : mini fenêtre qui reprend les coins, les bordures, la densité et le côté du menu
+   (couleurs du thème actif ; variables --p-* définies en ligne) */
+.structure-preview {
+    display: flex;
+    flex-shrink: 0;
+    gap: var(--p-gap);
+    width: 64px;
+    height: 42px;
+    padding: 4px;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    background: var(--color-background);
+}
+
+.structure-preview.is-side-right {
+    flex-direction: row-reverse;
+}
+
+.structure-preview-sidebar {
+    width: 14px;
+    border: var(--p-border) solid var(--color-text-secondary);
+    border-radius: min(var(--p-radius), 5px);
+    background: var(--color-sidebar);
+}
+
+.structure-preview-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--p-gap);
+}
+
+.structure-preview-card {
+    flex: 1;
+    border: var(--p-border) solid var(--color-text-secondary);
+    border-radius: min(var(--p-radius), 5px);
+    background: var(--color-surface-active);
+}
+
+.settings-status {
+    min-height: 1.4em;
+    margin: 12px 0 0;
+    font-size: 13px;
+    color: var(--color-text-secondary);
+}
+
+.settings-status.is-error {
+    color: var(--color-danger);
+}
+
+@media (pointer: coarse) {
+    .settings-close {
+        width: 44px;
+        height: 44px;
+    }
+}
+
+/* Ordinateur : la popup occupe la majeure partie de la page, les choix sont rangés en colonnes */
+@media (min-width: 901px) {
+    .settings {
+        width: min(1180px, calc(100vw - 64px));
+        max-height: calc(100vh - 48px);
+        max-height: calc(100dvh - 48px);
+    }
+
+    .settings-panel {
+        max-height: calc(100vh - 48px);
+        max-height: calc(100dvh - 48px);
+        padding: 28px 34px 30px;
+    }
+
+    .settings-header {
+        margin-bottom: 24px;
+    }
+
+    .settings-title {
+        font-size: 22px;
+    }
+
+    .settings-section-title {
+        margin-bottom: 14px;
+    }
+
+    .settings-section + .settings-section {
+        margin-top: 28px;
+    }
+
+    .theme-list {
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 12px;
+    }
+
+    .theme-option {
+        padding: 12px 16px 12px 12px;
+    }
+
+    .theme-preview,
+    .structure-preview {
+        width: 84px;
+        height: 54px;
+    }
+}
+
+/* Aperçu : variantes de navigation (data-nav de la structure) */
+.structure-preview {
+    position: relative;
+}
+
+.structure-preview.is-nav-rail .structure-preview-sidebar {
+    width: 7px;
+}
+
+.structure-preview.is-nav-top {
+    flex-direction: column;
+}
+
+.structure-preview.is-nav-top .structure-preview-sidebar {
+    width: auto;
+    height: 7px;
+}
+
+.structure-preview.is-nav-dock .structure-preview-sidebar {
+    position: absolute;
+    bottom: 4px;
+    left: 50%;
+    z-index: 1;
+    width: 26px;
+    height: 7px;
+    border-radius: 6px;
+    transform: translateX(-50%);
+}
+
+.structure-preview.is-nav-floating {
+    background: var(--color-sidebar);
+}
+
+.structure-preview.is-nav-floating .structure-preview-body {
+    padding: 3px;
+    border-radius: min(var(--p-radius), 5px);
+    background: var(--color-background);
+}
+
+/* Téléphone : les listes restent sur une colonne */
+@media (max-width: 900px) {
+    .structure-preview.is-nav-dock .structure-preview-sidebar {
+        bottom: 3px;
+    }
+}

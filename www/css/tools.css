@@ -1,0 +1,239 @@
+/* Barre d'outils du disque : Affichage, Extensions, Trier */
+.tools {
+    position: sticky;
+    top: calc(-1 * var(--content-padding, 24px)); /* le navigateur colle la barre au bord intérieur du padding de .content : on le compense, sinon elle reste 24px plus bas */
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: calc(-1 * var(--content-padding, 24px)) calc(-1 * var(--content-padding, 24px)) 20px; /* compense le padding de .content : la barre touche le haut et les bords */
+    padding: calc(10px * var(--density)) var(--content-padding, 24px);
+    background: var(--color-background);
+    border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.tools-form {
+    margin: 0;
+}
+
+.tools-menu {
+    position: relative;
+}
+
+/* Bouton de la barre (menu déroulant ou case à cocher) */
+.tools-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--color-text);
+    font: inherit;
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+    transition: background var(--motion);
+}
+
+.tools-button::-webkit-details-marker {
+    display: none;
+}
+
+.tools-button:hover,
+.tools-menu[open] > .tools-button {
+    background: var(--color-surface-hover);
+}
+
+.tools-icon {
+    color: var(--color-icon);
+}
+
+.tools-chevron {
+    font-size: 10px;
+    color: var(--color-icon);
+}
+
+.tools-check input {
+    margin: 0;
+    accent-color: var(--color-accent);
+    cursor: pointer;
+}
+
+/* Liste déroulante */
+.tools-popup {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    z-index: 10;
+    min-width: 220px;
+    padding: 6px;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-popup);
+    background: var(--color-sidebar);
+    box-shadow: var(--shadow-popup);
+}
+
+.tools-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--color-text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background var(--motion);
+}
+
+.tools-option:hover,
+.tools-option:focus-visible {
+    background: var(--color-surface-hover);
+    outline: 0;
+}
+
+.tools-option.is-selected {
+    background: var(--color-surface-active);
+    font-weight: 600;
+}
+
+/* Coche réservée même quand elle est invisible : les libellés restent alignés */
+.tools-option-check {
+    width: 14px;
+    font-size: 12px;
+    text-align: center;
+    color: var(--color-accent);
+    visibility: hidden;
+}
+
+.tools-option.is-selected .tools-option-check {
+    visibility: visible;
+}
+
+.tools-separator {
+    height: 1px;
+    margin: 6px 4px;
+    background: var(--color-border);
+}
+
+/* Écrans tactiles : boutons plus hauts */
+@media (pointer: coarse) {
+    .tools-button {
+        min-height: 44px;
+    }
+
+    .tools-option {
+        min-height: 44px;
+    }
+}
+
+/*
+ * Tablette et téléphone : seules les icônes sont affichées (Affichage, Extensions, Éléments masqués, Trier).
+ * Le texte reste dans la page, masqué visuellement : lecteurs d'écran et info-bulle (attribut title) en profitent.
+ */
+@media (max-width: 1024px) {
+    .tools-button {
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        gap: 0;
+    }
+
+    .tools-button > span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+        border: 0;
+    }
+
+    .tools-button > .tools-chevron {
+        display: none;
+    }
+
+    .tools-icon {
+        font-size: 18px;
+    }
+}
+
+/* Écrans tactiles : zone de toucher de 44 px (le texte n'est plus là pour agrandir le bouton) */
+@media (max-width: 1024px) and (pointer: coarse) {
+    .tools-button {
+        width: 44px;
+        height: 44px;
+        min-height: 44px;
+    }
+}
+
+/*
+ * Cases à cocher (extensions, éléments masqués) en icône seule : la case est cachée (mais reste cliquable et
+ * utilisable au clavier) et l'état se lit sur le bouton : fond et icône colorés quand c'est activé.
+ * La classe « is-on » est écrite par le serveur (la page se recharge à chaque changement).
+ */
+@media (max-width: 1024px) {
+    .tools-check {
+        position: relative;
+    }
+
+    .tools-check input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        opacity: 0;
+    }
+
+    .tools-check.is-on {
+        background: var(--color-surface-active);
+    }
+
+    .tools-check.is-on .tools-icon {
+        color: var(--color-accent);
+    }
+
+    .tools-check:focus-within {
+        outline: 2px solid var(--color-accent);
+        outline-offset: -2px;
+    }
+}
+
+/*
+ * Téléphone : la barre ne reste plus collée en haut (elle prendrait trop de place).
+ * Les listes déroulantes s'ouvrent sur toute la largeur, sous la barre.
+ */
+@media (max-width: 700px) {
+    .tools {
+        position: relative;
+        top: auto;
+        gap: 6px;
+        margin-bottom: 14px;
+        padding-top: 8px;
+        padding-bottom: 8px;
+    }
+
+    .tools-menu {
+        position: static;
+    }
+
+    .tools-popup {
+        top: calc(100% - 4px);
+        right: var(--content-padding, 16px);
+        left: var(--content-padding, 16px);
+        min-width: 0;
+        max-height: 60vh;
+        overflow-y: auto;
+    }
+}
