@@ -408,7 +408,7 @@ function data_video_frame_brightness(string $jpeg): ?float
 
 /**
  * Crée la miniature d'une vidéo : une image prise au hasard dans la zone THUMBNAIL_VIDEO_RANGE.
- * Jusqu'à 4 essais si l'image tombe sur un passage noir ; on garde alors la plus claire.
+ * Jusqu'à THUMBNAIL_VIDEO_ATTEMPTS essais si l'image est trop sombre ; on garde alors la plus claire.
  */
 function data_video_generate(string $file, int $size, string $target): bool
 {
@@ -423,7 +423,7 @@ function data_video_generate(string $file, int $size, string $target): bool
     $best       = null;
     $bestLevel  = -1.0;
 
-    for ($attempt = 0; $attempt < 4; $attempt++) {
+    for ($attempt = 0; $attempt < THUMBNAIL_VIDEO_ATTEMPTS; $attempt++) {
         if ($duration !== null && $duration > 1.0) {
             $seconds = $duration * ($low + (random_int(0, 10000) / 10000) * ($high - $low));
         } else {
@@ -447,7 +447,7 @@ function data_video_generate(string $file, int $size, string $target): bool
         }
 
         $level = data_video_frame_brightness($tmp);
-        if ($level === null || $level >= 18.0) {
+        if ($level === null || $level >= THUMBNAIL_VIDEO_MIN_BRIGHTNESS) {
             if ($best !== null) {
                 @unlink($best);
             }

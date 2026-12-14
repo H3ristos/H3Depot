@@ -89,6 +89,12 @@ function control_send_file_headers(string $disposition, string $name, string $mi
 
     // Fichier affiché tel quel : « sandbox » (FILE_CSP) remplace la politique des pages, qui n'a pas de sens ici.
     // Pas pour les PDF : le lecteur de Chrome refuse de s'afficher sous « sandbox » (et sous la politique des pages).
+    // CORS : permet de lire médias et images depuis une page d'une autre origine (y compris origine « null »,
+    // fichier local ou iframe sandboxée), avec lecture partielle (Range) pour avancer dans la vidéo.
+    header('Access-Control-Allow-Origin: *');
+    header('Access-Control-Expose-Headers: Content-Length, Content-Range, Accept-Ranges, Content-Type');
+    header('Cross-Origin-Resource-Policy: cross-origin');
+
     header_remove('Content-Security-Policy');
     if (FILE_CSP !== '' && $mime !== 'application/pdf') {
         header('Content-Security-Policy: ' . FILE_CSP);
@@ -140,6 +146,18 @@ function control_stream_inline(string $filePath, string $mime, string $cacheCont
 
     $length = $size > 0 ? $end - $start + 1 : 0;
 
+    // Lecture d'un gros film : pas de limite de temps (sinon PHP coupe le flux en cours de lecture),
+    // pas de compression ni de mise en tampon par le serveur web, et la session ne bloque rien.
+    @set_time_limit(0);
+    @ini_set('zlib.output_compression', '0');
+    if (function_exists('apache_setenv')) {
+        @apache_setenv('no-gzip', '1');
+    }
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        session_write_close();
+    }
+    header('X-Accel-Buffering: no');
+
     http_response_code($status);
     control_send_file_headers('inline', basename($filePath), $mime, $length, $cacheControl);
     header('Accept-Ranges: bytes');
@@ -160,6 +178,15 @@ function control_stream_inline(string $filePath, string $mime, string $cacheCont
  */
 function control_open_file(string $diskId, string $path): void
 {
+    if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
+        http_response_code(204);
+        header('Access-Control-Allow-Origin: *');
+        header('Access-Control-Allow-Methods: GET, HEAD, OPTIONS');
+        header('Access-Control-Allow-Headers: Range, Content-Type');
+        header('Access-Control-Max-Age: 86400');
+        return;
+    }
+
     $file = control_find_requested_file($diskId, $path);
 
     if ($file === null) {

@@ -60,6 +60,13 @@ define('THUMBNAIL_FFMPEG', '');
 // et les 10 % de la fin : génériques, logos)
 define('THUMBNAIL_VIDEO_RANGE', [0.10, 0.90]);
 
+// Luminosité minimale de l'image choisie (0 = noir, 255 = blanc ; ~45 écarte les scènes trop sombres).
+// Si aucune image n'atteint ce seuil, la plus claire des essais est gardée.
+define('THUMBNAIL_VIDEO_MIN_BRIGHTNESS', 45);
+
+// Nombre d'images tirées au hasard au maximum pour trouver une image assez claire
+define('THUMBNAIL_VIDEO_ATTEMPTS', 8);
+
 // Durée maximale d'une extraction, en secondes (au-delà, l'icône est gardée)
 define('THUMBNAIL_VIDEO_TIMEOUT', 20);
 
