@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PS4 – Vagues bleues animées</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#03134b}
+canvas{display:block;width:100%;height:100%}
+</style>
+</head>
+<body>
+<canvas id="scene" aria-label="Fond bleu animé avec des vagues lumineuses"></canvas>
+<script>
+(() => {
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let w=0,h=0,dpr=1,raf=0,embers=[],lastFrame=0;
+
+  function resize(){
+    dpr=Math.min(devicePixelRatio||1,1.5);
+    w=innerWidth; h=innerHeight;
+    canvas.width=Math.round(w*dpr);
+    canvas.height=Math.round(h*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    // Petites braises blanches discrètes, sans traînées.
+    const count=Math.min(65,Math.max(28,Math.floor(w*h/22000)));
+    embers=Array.from({length:count},(_,i)=>({
+      x:((i*0.61803398875)%1)*w,
+      y:((i*0.754877666)%1)*h,
+      phase:i*2.399963,
+      size:.45+(i%3)*.25,
+      speed:.12+(i%4)*.045
+    }));
+    if(reduceMotion) draw(0);
+  }
+
+  function background(t){
+    // Dégradé horizontal cyan -> magenta/corail, posé sur une base très sombre.
+    const g=ctx.createLinearGradient(0,0,w,0);
+    g.addColorStop(0,'#031a28');
+    g.addColorStop(.28,'#10152d');
+    g.addColorStop(.53,'#1b1028');
+    g.addColorStop(.76,'#28101f');
+    g.addColorStop(1,'#260d19');
+    ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+
+    // Lueurs colorées diffuses aux deux extrémités, sans éclaircir le centre.
+    const cyanGlow=ctx.createRadialGradient(0,h*.52,0,0,h*.52,Math.max(w,h)*.78);
+    cyanGlow.addColorStop(0,'rgba(0,195,227,.24)');
+    cyanGlow.addColorStop(.42,'rgba(0,125,170,.10)');
+    cyanGlow.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=cyanGlow;ctx.fillRect(0,0,w,h);
+
+    const redGlow=ctx.createRadialGradient(w,h*.48,0,w,h*.48,Math.max(w,h)*.78);
+    redGlow.addColorStop(0,'rgba(255,69,84,.22)');
+    redGlow.addColorStop(.42,'rgba(170,38,72,.09)');
+    redGlow.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=redGlow;ctx.fillRect(0,0,w,h);
+  }
+
+  function wave(t, cfg){
+    const {base,amp,thick,phase,speed,alpha,top,bottom,detail}=cfg;
+    const steps=110;
+    const yAt=(x)=>{
+      const u=x/w;
+      const envelope=.72+.28*Math.sin(Math.PI*u);
+      return base
+        + Math.sin(u*Math.PI*2*1.12 + phase + t*speed)*amp*envelope
+        + Math.sin(u*Math.PI*2*2.15 - phase*.7 - t*speed*.72)*amp*.25
+        + Math.sin(u*Math.PI*2*.56 + phase*1.4 + t*speed*1.28)*amp*.18
+        + Math.sin(u*Math.PI*2*3.1 - t*speed*.43 + phase)*amp*.055;
+    };
+
+    ctx.save();
+    ctx.beginPath();
+    for(let i=0;i<=steps;i++){
+      const x=w*i/steps, y=yAt(x);
+      if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+    }
+    for(let i=steps;i>=0;i--){
+      const x=w*i/steps;
+      ctx.lineTo(x,yAt(x)+thick*(.88+.12*Math.sin(x/w*Math.PI*2+phase)));
+    }
+    ctx.closePath();
+    const grad=ctx.createLinearGradient(0,base-thick,0,base+thick);
+    grad.addColorStop(0,`rgba(${top},${alpha*.18})`);
+    grad.addColorStop(.35,`rgba(${top},${alpha})`);
+    grad.addColorStop(.72,`rgba(${bottom},${alpha*.72})`);
+    grad.addColorStop(1,`rgba(${bottom},${alpha*.08})`);
+    ctx.fillStyle=grad;
+
+    // Halo large sous le ruban : la vague semble réellement émettre sa propre lumière.
+    ctx.save();
+    ctx.shadowColor='rgba(0,195,227,.85)';
+    ctx.shadowBlur=Math.max(10,h*.022);
+    ctx.globalAlpha=.72;
+    ctx.fill();
+    ctx.restore();
+
+    // Deuxième halo coloré, cyan à gauche et rose à droite.
+    ctx.save();
+    ctx.globalAlpha=.55;
+    ctx.shadowColor='rgba(255,69,84,.8)';
+    ctx.shadowBlur=Math.max(8,h*.016);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.fillStyle=grad;
+    ctx.fill();
+
+    // Bord lumineux supérieur, qui suit exactement la déformation du ruban.
+    ctx.beginPath();
+    for(let i=0;i<=steps;i++){
+      const x=w*i/steps,y=yAt(x);
+      if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+    }
+    ctx.globalAlpha=Math.min(1,alpha*2.8);
+    const edge=ctx.createLinearGradient(0,0,w,0);
+    edge.addColorStop(0,'rgba(0,230,255,.98)');
+    edge.addColorStop(.48,`rgba(${detail},.95)`);
+    edge.addColorStop(1,'rgba(255,91,112,.98)');
+    ctx.strokeStyle=edge;
+    ctx.lineWidth=Math.max(1.5,h*.0028);
+    ctx.shadowColor='#65dfff';
+    ctx.shadowBlur=Math.max(9,h*.02);
+    ctx.stroke();
+
+    // Fine ligne interne plus intense pour renforcer l'aspect verre lumineux.
+    ctx.globalAlpha=Math.min(1,alpha*1.7);
+    ctx.lineWidth=Math.max(.7,h*.0011);
+    ctx.shadowBlur=Math.max(5,h*.012);
+    ctx.strokeStyle='rgba(235,250,255,.72)';
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function draw(ms){
+    if(!reduceMotion && ms-lastFrame<25){raf=requestAnimationFrame(draw);return;}
+    lastFrame=ms;
+    const t=reduceMotion?0:ms*.00022;
+    ctx.clearRect(0,0,w,h);
+    background(t);
+
+    const mid=h*.62;
+    // Grandes nappes de verre bleu : déphasées pour qu'elles se croisent et se tordent.
+    wave(t,{base:mid-h*.17,amp:h*.105,thick:h*.19,phase:1.2,speed:.72,alpha:.17,top:'0,195,227',bottom:'0,47,105',detail:'0,211,239'});
+    wave(t,{base:mid-h*.02,amp:h*.145,thick:h*.20,phase:3.6,speed:-.58,alpha:.25,top:'30,145,205',bottom:'30,25,85',detail:'95,190,230'});
+    wave(t,{base:mid+h*.08,amp:h*.105,thick:h*.14,phase:5.1,speed:.86,alpha:.22,top:'255,69,84',bottom:'95,20,55',detail:'255,105,124'});
+    wave(t,{base:mid-h*.04,amp:h*.075,thick:h*.075,phase:2.25,speed:-1.02,alpha:.2,top:'215,95,145',bottom:'65,20,75',detail:'255,160,190'});
+    wave(t,{base:mid+h*.17,amp:h*.07,thick:h*.10,phase:4.45,speed:.52,alpha:.12,top:'105,80,170',bottom:'35,15,65',detail:'190,115,205'});
+
+    // Braises blanches uniquement : scintillement doux, mouvement flottant minimal.
+    ctx.fillStyle='#fff';
+    for(const e of embers){
+      const x=(e.x+Math.sin(t*2+e.phase)*e.speed*18+w)%w;
+      const y=(e.y-Math.cos(t*1.6+e.phase)*e.speed*12+h)%h;
+      const alpha=.22+.48*(.5+.5*Math.sin(t*4+e.phase));
+      ctx.globalAlpha=alpha;
+      ctx.beginPath();ctx.arc(x,y,e.size,0,Math.PI*2);ctx.fill();
+    }
+    ctx.globalAlpha=1;
+    if(!reduceMotion)raf=requestAnimationFrame(draw);
+  }
+
+  addEventListener('resize',resize,{passive:true});
+  resize();
+  if(reduceMotion)draw(0);else raf=requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>
